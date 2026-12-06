@@ -7,9 +7,11 @@ judgment is whether a candidate block extends a parent-chain state under the
 active ruleset, not whether a transaction is valid in isolation. Rules
 therefore separate along two axes — their scope (transaction-local premises
 vs block-wide conditions) and what they need (nothing beyond the object vs
-chain state and position). This directory currently supplies the reusable
-transaction premises and non-coinbase transaction transition step; the block fold
-that composes them into extension validity is next (#37).
+chain state and position). This directory currently supplies the reusable transaction premises, the
+non-coinbase transaction transition step, the block subsidy schedule, and the
+monetary block-application model with the 21-million supply-limit proof. Block
+headers, proof of work, merkle roots, block weight, witness commitments, and a
+complete network ruleset remain separate layers.
 
 Three disciplines hold everywhere. First, this is an abstract reasoning model:
 its rules are factored to make protocol behavior and Bitcoin-level theorems
@@ -246,3 +248,91 @@ iterates. The delta invariant — a block grows the total by at most the
 subsidy — and from it the 21-million supply bound are inductions over
 exactly these theorems, and the ruleset mapping (#38) attaches exactly these
 rules to heights.
+
+## Block subsidy schedule
+
+`Subsidy.lean`: Bitcoin's deterministic issuance schedule, matching
+[`GetBlockSubsidy`, Bitcoin Core v28.0, `validation.cpp` lines
+1923–1932](https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L1923-L1932).
+Starting at `initialSubsidy` (`5_000_000_000` satoshis), the per-block subsidy
+right-shifts once every `halvingInterval` (`210_000`) blocks, reaching zero at
+halving 33 (`height = 6_930_000`) and keeping Core's explicit `halvings ≥ 64`
+zero guard.
+
+Checked claims:
+
+- `Consensus.blockSubsidy_zero_of_ge`: at height `33 * halvingInterval` and
+  above, the block subsidy is zero.
+- `Consensus.blockSubsidy_le_initialSubsidy` /
+  `Consensus.blockSubsidy_le_maxMoney`: every block subsidy is bounded by
+  `initialSubsidy` and `maxMoney`.
+- `Consensus.sum_blockSubsidy_eq_of_ge`: summing the subsidy over any prefix of
+  at least `33 * halvingInterval` blocks yields exactly
+  `2_099_999_997_690_000` satoshis.
+- `Consensus.sum_blockSubsidy_le_exact` /
+  `Consensus.sum_blockSubsidy_lt_maxMoney`: cumulative subsidy over any prefix
+  of blocks is at most `2_099_999_997_690_000` satoshis and strictly below
+  `Consensus.maxMoney` (21 million BTC).
+
+Why it matters: the subsidy schedule supplies the per-block monetary ceiling
+that `BlockApply.lean` enforces on coinbase outputs and sums across arbitrary
+valid chains to bound total supply.
+
+## Monetary block-application model and the 21-million supply limit
+
+`BlockApply.lean`: formalizes the **monetary block-application model** by
+composing `UtxoSet.applyChecked`, `Tx.CoinbaseWellFormed`, coinbase absolute
+lock-time finality (`TxBody.isLockTimeSatisfied`; [Bitcoin Core v28.0,
+`validation.cpp` lines
+4231–4237](https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L4231-L4237)),
+parameterized whole-block pre-block BIP30 freshness across all transactions in
+the block ([Bitcoin Core v28.0, `validation.cpp` lines
+2561–2577](https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L2561-L2577)),
+coinbase-first connection order (`ConnectBlock`), the accumulated block-fee
+`maxMoney` range check (`bad-txns-accumulated-fee-outofrange`),
+`Consensus.blockSubsidy`, and genesis coinbase omission ([Bitcoin Core v28.0,
+`validation.cpp` lines
+2448–2454](https://github.com/bitcoin/bitcoin/blob/v28.0/src/validation.cpp#L2448-L2454))
+into a checked non-coinbase fold (`UtxoSet.applyNonCoinbaseTxs`), a checked
+monetary block-extension step (`UtxoSet.applyBlockChecked`), and a checked
+chain fold starting from `UtxoSet.empty` (`applyChainChecked`). Evaluation
+parameters (`scriptOk`, `clock`, `enforceBip30`, `blockTime`, `medianTimePast`)
+may vary per height — setting `enforceBip30 91842 = false` and
+`enforceBip30 91880 = false` admits the two historical mainnet duplicate-coinbase
+blocks while keeping the supply bound unconditional. Block headers, proof of
+work, merkle roots, block weight, and witness commitments are outside this leaf
+and belong to separate layers.
+
+Checked claims:
+
+- `UtxoSet.applyNonCoinbaseTxs_eq_some_iff`: the non-coinbase fold succeeds
+  exactly when each transaction is sequentially well-formed and admissible, and
+  then agrees with guard-free sequential application.
+- `UtxoSet.totalValue_applyNonCoinbaseTxs` /
+  `UtxoSet.totalValue_applyNonCoinbaseTxs_le`: total value after a successful
+  non-coinbase fold plus cumulative fees equals total value before, so
+  non-coinbase transactions never increase total value.
+- `UtxoSet.applyBlockChecked_eq_some_iff`: checked block application succeeds
+  with `next` iff the block starts with a well-formed, lock-time-final coinbase,
+  whole-block pre-block BIP30 freshness holds across `block.txs.val` against
+  `utxos` when `enforceBip30 = true`, applying the coinbase first and folding
+  the non-coinbase transactions yields `next`, accumulated block fees stay
+  within `Consensus.maxMoney`, and coinbase outputs stay within
+  `blockSubsidy + fees`.
+- `UtxoSet.totalValue_applyBlockChecked_le`: the block delta invariant — a
+  checked block extension at height `ctx.height` increases `totalValue` by at
+  most `Consensus.blockSubsidy ctx.height`, unconditionally for every
+  `enforceBip30 : Bool`.
+- `supply_limit_le_sum_subsidy_from_one` / `supply_limit_le_sum_subsidy` /
+  `supply_limit_le_spendable_exact` / `supply_limit_le_exact` /
+  `supply_limit_lt_maxMoney`: for any accepted chain of any length starting
+  from genesis (whose 50 BTC coinbase is omitted from the UTXO set), total
+  circulating satoshis are bounded by the post-genesis cumulative block
+  subsidy, at most `2_099_994_997_690_000` satoshis (`20_999_949.9769` BTC),
+  at most `2_099_999_997_690_000` satoshis (`20_999_999.9769` BTC), and
+  strictly less than `Consensus.maxMoney`.
+
+Why it matters: this discharges the monetary-conservation guarantee of
+Bitcoin's UTXO accounting model — no accepted chain of any length can ever
+produce 21 million or more bitcoins, independent of script rules, lock-time
+clocks, or BIP30 activation history.

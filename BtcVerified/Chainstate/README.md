@@ -26,14 +26,16 @@ Checked claims:
   transaction does not re-create returns `none`.
 - `UtxoSet.lookup_apply_of_notMem`: lookup at an outpoint the transaction
   neither spends nor creates is untouched.
-- `UtxoSet.totalValue_apply`: the accounting identity, subtraction-free in
-  `Nat` — total value after applying, plus the values spent, equals total
-  value before, plus the values created. Its hypotheses (distinct, present
-  spends; created keys fresh; the 2³² output bound) are exactly what the
-  transaction premises of block-extension validity supply.
+- `UtxoSet.totalValue_apply` / `UtxoSet.totalValue_apply_le_add_outputs`: the
+  accounting identity, subtraction-free in `Nat` — total value after applying,
+  plus the values spent, equals total value before, plus the values created
+  (with hypotheses supplied by transaction validity) — plus the unconditional
+  upper bound that applying any transaction increases total value by at most
+  its output sum even under overwrites.
 - Beneath these, the primitive characterizations
   (`UtxoSet.lookup_spend_of_mem` / `of_notMem`, `UtxoSet.lookup_create_of_mem`,
-  `UtxoSet.totalValue_spend`, `UtxoSet.totalValue_create`),
+  `UtxoSet.totalValue_spend`, `UtxoSet.totalValue_create`,
+  `UtxoSet.totalValue_insert_le`, `UtxoSet.totalValue_create_le`),
   `UtxoSet.spend_perm` (order-freedom within a transaction is a theorem of
   the machine, not a type-level restatement), and `Finmap.insert_erase` in
   `Ext/`.

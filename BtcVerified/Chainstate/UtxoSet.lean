@@ -36,13 +36,20 @@ import BtcVerified.Chainstate.Coin
     exactly the listed coin at each listed key and is untouched elsewhere.
   * `UtxoSet.mem_create`: membership after a create is membership before
     it, plus the created keys.
-  * `UtxoSet.totalValue_insert` / `UtxoSet.totalValue_erase`: inserting a
-    fresh coin adds its value to the total; erasing a present outpoint
-    removes the value held there.
+  * `UtxoSet.totalValue_empty`: the empty UTXO set holds zero satoshis.
+  * `UtxoSet.totalValue_insert` / `UtxoSet.totalValue_insert_le` /
+    `UtxoSet.totalValue_erase`: inserting a fresh coin adds its value to the
+    total, inserting any coin (even overwriting an existing one) increases the
+    total by at most its value, and erasing a present outpoint removes the
+    value held there.
+  * `UtxoSet.totalValue_erase_le` / `UtxoSet.totalValue_spend_le`: erasing
+    or spending outpoints never increases the total value.
   * `UtxoSet.totalValue_spend`: spending distinct, present outpoints
     removes exactly the sum of the values held at them.
-  * `UtxoSet.totalValue_create`: creating coins at distinct, fresh keys
-    adds exactly the sum of their values.
+  * `UtxoSet.totalValue_create` / `UtxoSet.totalValue_create_le`: creating
+    coins at distinct, fresh keys adds exactly the sum of their values;
+    creating any list of coins increases the total by at most the sum of their
+    values, even when keys collide or overwrite existing entries.
 -/
 
 namespace BtcVerified
@@ -51,6 +58,10 @@ namespace BtcVerified
 The chainstate accumulator every transaction acts on and every stateful
 consensus guard reads. -/
 abbrev UtxoSet := Finmap fun _ : OutPoint => Coin
+
+/-- The empty UTXO set: the initial chainstate before any block has been
+applied. -/
+def UtxoSet.empty : UtxoSet := ∅
 
 /-- The satoshi value the set holds at an outpoint — zero when the outpoint
 is absent. The accounting identities sum this over a transaction's spends. -/
@@ -165,6 +176,9 @@ theorem UtxoSet.mem_create {utxos : UtxoSet} {coins : List (OutPoint × Coin)} {
 
 /-! ## Value accounting -/
 
+/-- The empty UTXO set holds zero satoshis. -/
+theorem UtxoSet.totalValue_empty : UtxoSet.empty.totalValue = 0 := rfl
+
 /-- Inserting a coin at a fresh key adds its value to the total. -/
 theorem UtxoSet.totalValue_insert {utxos : UtxoSet} {o : OutPoint} {c : Coin}
     (h : o ∉ utxos) :
@@ -183,6 +197,45 @@ theorem UtxoSet.totalValue_erase {utxos : UtxoSet} {o : OutPoint} (h : o ∈ utx
   rw [Finmap.insert_erase hc] at hins
   have hval : utxos.valueAt o = c.output.value.toNat := by simp [valueAt, hc]
   omega
+
+/-- Erasing an outpoint never increases the total value held by the set,
+whether or not the outpoint is present. -/
+theorem UtxoSet.totalValue_erase_le {utxos : UtxoSet} {o : OutPoint} :
+    totalValue (utxos.erase o) ≤ utxos.totalValue := by
+  by_cases h : o ∈ utxos
+  · have herase := totalValue_erase h
+    omega
+  · have heq : utxos.erase o = utxos := Finmap.ext_lookup fun x => by
+      by_cases hx : x = o
+      · subst hx
+        rw [Finmap.lookup_erase, Finmap.lookup_eq_none.mpr h]
+      · exact Finmap.lookup_erase_ne hx
+    rw [heq]
+
+/-- Inserting a coin never increases the total value by more than the coin's
+value, whether or not the outpoint is already present (overwriting erases the
+previous coin's value first). -/
+theorem UtxoSet.totalValue_insert_le {utxos : UtxoSet} {o : OutPoint} {c : Coin} :
+    totalValue (utxos.insert o c) ≤ utxos.totalValue + c.output.value.toNat := by
+  have heq : utxos.insert o c = (utxos.erase o).insert o c := Finmap.ext_lookup fun x => by
+    by_cases hx : x = o
+    · subst hx
+      rw [Finmap.lookup_insert, Finmap.lookup_insert]
+    · rw [Finmap.lookup_insert_of_ne _ hx, Finmap.lookup_insert_of_ne _ hx,
+        Finmap.lookup_erase_ne hx]
+  rw [heq, totalValue_insert Finmap.notMem_erase_self]
+  have herase := totalValue_erase_le (utxos := utxos) (o := o)
+  omega
+
+/-- Spending a list of outpoints never increases the total value held by the
+set, regardless of duplicates or membership. -/
+theorem UtxoSet.totalValue_spend_le {utxos : UtxoSet} {outpoints : List OutPoint} :
+    totalValue (utxos.spend outpoints) ≤ utxos.totalValue := by
+  induction outpoints generalizing utxos with
+  | nil => exact Nat.le_refl _
+  | cons hd tl ih =>
+    change totalValue (spend (utxos.erase hd) tl) ≤ utxos.totalValue
+    exact Nat.le_trans (ih (utxos := utxos.erase hd)) totalValue_erase_le
 
 /-- The value held at an outpoint is untouched by erasing a different
 one. -/
@@ -228,6 +281,21 @@ theorem UtxoSet.totalValue_create {utxos : UtxoSet} {coins : List (OutPoint × C
     change totalValue (create (utxos.insert hd.1 hd.2) tl) = _
     rw [ih (utxos := utxos.insert hd.1 hd.2) hkeys.2 hfresh',
       totalValue_insert (hfresh hd List.mem_cons_self), List.map_cons, List.sum_cons]
+    omega
+
+/-- Creating any list of coins increases the total value by at most the sum of
+their values, regardless of duplicate keys or overwritten entries. -/
+theorem UtxoSet.totalValue_create_le {utxos : UtxoSet}
+    {coins : List (OutPoint × Coin)} :
+    totalValue (utxos.create coins)
+      ≤ utxos.totalValue + (coins.map fun e => e.2.output.value.toNat).sum := by
+  induction coins generalizing utxos with
+  | nil => simp [create]
+  | cons hd tl ih =>
+    change totalValue (create (utxos.insert hd.1 hd.2) tl) ≤ _
+    have hrest := ih (utxos := utxos.insert hd.1 hd.2)
+    have hins := totalValue_insert_le (utxos := utxos) (o := hd.1) (c := hd.2)
+    rw [List.map_cons, List.sum_cons]
     omega
 
 end BtcVerified
