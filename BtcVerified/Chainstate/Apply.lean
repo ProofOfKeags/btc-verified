@@ -45,6 +45,9 @@ import BtcVerified.Chainstate.UtxoSet
   * `UtxoSet.totalValue_apply`: the accounting identity — the new total
     plus the values spent equals the old total plus the values created
     (subtraction-free, in `Nat`).
+  * `UtxoSet.totalValue_apply_le_add_outputs`: unconditional upper bound —
+    applying any transaction increases total value by at most the sum of its
+    output values, even if created outpoints overwrite existing coins.
 -/
 
 namespace BtcVerified
@@ -213,6 +216,28 @@ theorem UtxoSet.totalValue_apply {utxos : UtxoSet} {provenance : Provenance}
   have hsum := congrArg List.sum hvals
   change totalValue ((utxos.spend body.spends).create
     (body.creates.map fun entry => (entry.1, ⟨entry.2, provenance⟩))) + _ = _
+  omega
+
+/-- Unconditional upper bound for the uniform action: applying any transaction
+increases total value by at most the sum of its output values, even when
+created outpoints overwrite existing coins or collide. -/
+theorem UtxoSet.totalValue_apply_le_add_outputs {utxos : UtxoSet}
+    {provenance : Provenance} {body : TxBody} :
+    totalValue (utxos.apply provenance body)
+      ≤ utxos.totalValue
+        + (body.outputs.val.map fun output => output.value.toNat).sum := by
+  have hcreate := totalValue_create_le (utxos := utxos.spend body.spends)
+    (coins := body.creates.map fun entry => (entry.1, ⟨entry.2, provenance⟩))
+  have hspend := totalValue_spend_le (utxos := utxos) (outpoints := body.spends)
+  have hvals : ((body.creates.map fun entry =>
+      (entry.1, (⟨entry.2, provenance⟩ : Coin))).map
+        fun entry => entry.2.output.value.toNat)
+      = body.outputs.val.map fun output => output.value.toNat := by
+    rw [List.map_map, ← body.creates_values]
+    rfl
+  have hsum := congrArg List.sum hvals
+  change totalValue ((utxos.spend body.spends).create
+    (body.creates.map fun entry => (entry.1, ⟨entry.2, provenance⟩))) ≤ _
   omega
 
 end BtcVerified

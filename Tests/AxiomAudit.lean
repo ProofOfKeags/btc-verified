@@ -188,15 +188,21 @@ elab "#assert_axioms " id:ident : command => do
 #assert_axioms BtcVerified.UtxoSet.lookup_create_of_notMem
 #assert_axioms BtcVerified.UtxoSet.lookup_create_of_mem
 #assert_axioms BtcVerified.UtxoSet.mem_create
+#assert_axioms BtcVerified.UtxoSet.totalValue_empty
 #assert_axioms BtcVerified.UtxoSet.totalValue_insert
+#assert_axioms BtcVerified.UtxoSet.totalValue_insert_le
 #assert_axioms BtcVerified.UtxoSet.totalValue_erase
+#assert_axioms BtcVerified.UtxoSet.totalValue_erase_le
 #assert_axioms BtcVerified.UtxoSet.totalValue_spend
+#assert_axioms BtcVerified.UtxoSet.totalValue_spend_le
 #assert_axioms BtcVerified.UtxoSet.totalValue_create
+#assert_axioms BtcVerified.UtxoSet.totalValue_create_le
 #assert_axioms BtcVerified.UtxoSet.lookup_apply_of_mem_creates
 #assert_axioms BtcVerified.UtxoSet.lookup_apply_output
 #assert_axioms BtcVerified.UtxoSet.lookup_apply_of_mem_spends
 #assert_axioms BtcVerified.UtxoSet.lookup_apply_of_notMem
 #assert_axioms BtcVerified.UtxoSet.totalValue_apply
+#assert_axioms BtcVerified.UtxoSet.totalValue_apply_le_add_outputs
 
 /-! ## Block hashes -/
 
@@ -214,7 +220,9 @@ elab "#assert_axioms " id:ident : command => do
 #assert_axioms BtcVerified.Tx.isWellFormed_iff
 #assert_axioms BtcVerified.Tx.coinbaseWellFormed_iff
 #assert_axioms BtcVerified.Tx.strippedSize_bound_iff_core
+#assert_axioms BtcVerified.Tx.outputs_length_le_of_strippedSize
 #assert_axioms BtcVerified.Tx.WellFormed.outputs_length_le
+#assert_axioms BtcVerified.Tx.CoinbaseWellFormed.outputs_length_le
 #assert_axioms BtcVerified.Coin.isMature_iff
 #assert_axioms BtcVerified.Consensus.LockTime.isPast_iff
 #assert_axioms BtcVerified.Consensus.LockTime.ofUInt32_past_iff
@@ -227,6 +235,31 @@ elab "#assert_axioms " id:ident : command => do
 #assert_axioms BtcVerified.UtxoSet.totalValue_apply_of_admissible
 #assert_axioms BtcVerified.UtxoSet.totalValue_apply_le_of_admissible
 #assert_axioms BtcVerified.UtxoSet.applyChecked_eq_some_iff
+
+/-! ## Consensus: subsidy schedule, block fold, and supply limit -/
+
+#assert_axioms BtcVerified.Consensus.eraSubsidy_zero_of_ge
+#assert_axioms BtcVerified.Consensus.blockSubsidy_zero_of_ge
+#assert_axioms BtcVerified.Consensus.blockSubsidy_le_initialSubsidy
+#assert_axioms BtcVerified.Consensus.blockSubsidy_le_maxMoney
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_era
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_eras
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_33_eras
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_eq_of_ge
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_le_exact
+#assert_axioms BtcVerified.Consensus.sum_blockSubsidy_lt_maxMoney
+#assert_axioms BtcVerified.UtxoSet.applyNonCoinbaseTxs_eq_some_iff
+#assert_axioms BtcVerified.UtxoSet.totalValue_applyNonCoinbaseTxs
+#assert_axioms BtcVerified.UtxoSet.totalValue_applyNonCoinbaseTxs_le
+#assert_axioms BtcVerified.UtxoSet.blockFees_eq_sub_of_applyNonCoinbaseTxs
+#assert_axioms BtcVerified.UtxoSet.applyBlockChecked_eq_some_iff
+#assert_axioms BtcVerified.UtxoSet.totalValue_applyBlockChecked_le
+#assert_axioms BtcVerified.UtxoSet.totalValue_applyChainCheckedFrom_le
+#assert_axioms BtcVerified.supply_limit_le_sum_subsidy_from_one
+#assert_axioms BtcVerified.supply_limit_le_sum_subsidy
+#assert_axioms BtcVerified.supply_limit_le_spendable_exact
+#assert_axioms BtcVerified.supply_limit_le_exact
+#assert_axioms BtcVerified.supply_limit_lt_maxMoney
 
 /-! ## The merkle tree -/
 

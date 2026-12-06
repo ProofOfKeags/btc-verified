@@ -42,6 +42,8 @@ import BtcVerified.Consensus.CoinbaseStateless
 import BtcVerified.Consensus.TxContextual
 import BtcVerified.Consensus.Activation.LockTime
 import BtcVerified.Consensus.ApplyChecked
+import BtcVerified.Consensus.Subsidy
+import BtcVerified.Consensus.BlockApply
 import BtcVerified.BitVM.BitCommitment
 import BtcVerified.Impl.BitcoinCore.Merkle
 import BtcVerified.Packed.Codec

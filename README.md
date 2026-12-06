@@ -63,9 +63,13 @@ statement of what stands.
   coins and the single action every transaction performs on it, with the
   accounting identity the supply-limit theorem will be built on.
 - [`Consensus/`](BtcVerified/Consensus/README.md) — The reusable transaction
-  requirements, composable height-activated checks, and guarded transition
-  step that block-extension validity composes, with proofs connecting executable
-  decisions to the facts the ledger accounting needs.
+  requirements, composable height-activated checks, block subsidy schedule,
+  the monetary block-application model (transaction validity, coinbase
+  finality, parameterized pre-block BIP30, subsidy + fee cap, and genesis
+  omission; block headers, PoW, merkle roots, block weight, and witness
+  commitments belong to separate layers), and the machine-checked proof that
+  every accepted chain keeps circulating supply strictly below 21 million
+  bitcoins.
 - [`Impl/`](BtcVerified/Impl/README.md) — Functions transcribed from Bitcoin
   Core's own source code and proved to satisfy the specification, starting
   with its merkle-root computation.

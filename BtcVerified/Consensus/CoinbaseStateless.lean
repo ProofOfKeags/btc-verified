@@ -19,6 +19,8 @@ import BtcVerified.Consensus.TxStateless
   * `Tx.coinbaseWellFormed_iff`: the specification record holds exactly when
     its six named premises hold. This also supplies its decision procedure;
     the packed kernel checker proves agreement separately.
+  * `Tx.CoinbaseWellFormed.outputs_length_le`: a well-formed coinbase has at
+    most `2 ^ 32` outputs, so its `UInt32` output indices cannot wrap.
 -/
 
 namespace BtcVerified
@@ -95,5 +97,12 @@ theorem Tx.coinbaseWellFormed_iff {tx : Tx} :
 packed implementation is connected separately by `Kernel.coinbaseCheck_iff`. -/
 instance instDecidableCoinbaseWellFormed : DecidablePred Tx.CoinbaseWellFormed :=
   fun _ => decidable_of_iff _ Tx.coinbaseWellFormed_iff.symm
+
+/-- A well-formed coinbase transaction has at most `2 ^ 32` outputs: the
+stripped transaction-size rule guarantees its `UInt32` output indices cannot
+wrap. -/
+theorem Tx.CoinbaseWellFormed.outputs_length_le {tx : Tx} (h : tx.CoinbaseWellFormed) :
+    tx.body.outputs.val.length ≤ 2 ^ 32 :=
+  Tx.outputs_length_le_of_strippedSize h.strippedSizeLeMaxStrippedTransactionSize
 
 end BtcVerified
