@@ -25,7 +25,6 @@ private theorem toList_loop (bs : ByteArray) (i : Nat) (r : List UInt8) :
     rw [ByteArray.toList.loop, if_pos hi, ih (i + 1) _ (by omega),
       List.drop_eq_getElem_cons hi']
     simp [ByteArray.get!, hi]
-    rfl
 
 /-- The bytes of a `ByteArray`, as produced by `toList`, are the bytes of its
 underlying array. -/

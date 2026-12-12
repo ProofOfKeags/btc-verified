@@ -3,7 +3,6 @@ import Tests.ModuleAuditFixtures.PrivateTypes
 import Tests.ModuleAuditFixtures.Misplaced
 import Tests.ModuleAuditFixtures.AmbiguousClass
 import Tests.ModuleAuditFixtures.MissingTargetClass
-import Batteries.Data.String.Matcher
 import Mathlib.Tactic.Linter.HashCommandLinter
 /-!
   # Module-audit regression tests
@@ -60,7 +59,7 @@ elab "#assert_module_audit_fixtures" : command => do
   ]
   for (name, reason) in expected do
     unless rule2.any (fun violation =>
-        violation.containsSubstr name.toString && violation.containsSubstr reason) do
+        violation.contains name.toString && violation.contains reason) do
       throwError "expected a Rule-2 violation for {name} containing {reason}; got {rule2.toList}"
   unless rule2.size = expected.length do
     throwError "expected exactly {expected.length} Rule-2 fixture violations; \
