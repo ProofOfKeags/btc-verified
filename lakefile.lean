@@ -22,7 +22,7 @@ package «btc-verified» where
   else
     defaultBuildDir
 
-require "leanprover-community" / "mathlib"
+require "leanprover-community" / "mathlib" @ git "v4.36.0"
 
 private def transactionCoverage : Bool :=
   (get_config? transactionCoverage) == some "true"

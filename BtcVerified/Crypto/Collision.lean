@@ -1,4 +1,4 @@
-import Mathlib.Logic.Basic
+import Mathlib.Tactic.TypeStar
 /-!
   # Collisions and collision resistance of a function
 

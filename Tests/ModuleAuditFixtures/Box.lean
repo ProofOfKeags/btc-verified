@@ -12,8 +12,9 @@ namespace Tests.ModuleAuditFixtures
 abbrev Box (α : Type) := { values : List α // values = values }
 
 /-- A library abbreviation's instance lives with that abbreviation. -/
-instance instFixtureClassBox {α : Type} [FixtureClass α] : FixtureClass (Box α) where
-  witness := trivial
+instance instFixtureClassBox {α : Type} [inst : FixtureClass α] :
+    FixtureClass (Box α) where
+  witness := inst.witness
 
 /-- A generic target remains the target despite a trailing dictionary. -/
 instance instRefinedClassBox {α : Type} [FixtureClass α] : RefinedClass (Box α) where

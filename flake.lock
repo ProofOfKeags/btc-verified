@@ -1,12 +1,182 @@
 {
   "nodes": {
+    "Cli": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847296,
+        "narHash": "sha256-xXLnVWP8/6iGa1E4Zen/VI//yTAvzA5cqWgmPuvqe+Y=",
+        "owner": "leanprover",
+        "repo": "lean4-cli",
+        "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover",
+        "repo": "lean4-cli",
+        "rev": "50810f72af7618bee62fe9800dc26e806c188703",
+        "type": "github"
+      }
+    },
+    "LeanSearchClient": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847306,
+        "narHash": "sha256-ubo1aO48YAkqnj5unV/ioxtQzUoAQsCkRwCrpnfWxNw=",
+        "owner": "leanprover-community",
+        "repo": "LeanSearchClient",
+        "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "LeanSearchClient",
+        "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+        "type": "github"
+      }
+    },
+    "Qq": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847304,
+        "narHash": "sha256-MiTFGuLXQ9boUPtOCrFR/xpT77RlgC1uIeYXweFrCc0=",
+        "owner": "leanprover-community",
+        "repo": "quote4",
+        "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "quote4",
+        "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+        "type": "github"
+      }
+    },
+    "aesop": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847718,
+        "narHash": "sha256-OU4rVvG7AzmhKco8hICBeOiec8I0VNHZnViIORNw/64=",
+        "owner": "leanprover-community",
+        "repo": "aesop",
+        "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "aesop",
+        "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+        "type": "github"
+      }
+    },
+    "batteries": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847293,
+        "narHash": "sha256-Czw3jHwhL81zQl4r6Dd3o6no2BzDKSHahzEr7TjMMYo=",
+        "owner": "leanprover-community",
+        "repo": "batteries",
+        "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "batteries",
+        "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+        "type": "github"
+      }
+    },
+    "cadicalSrc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1736239585,
+        "narHash": "sha256-fhvQd/f8eaw7OA2/XoOTVOnQxSSxUvugu6VWo2nmpQ0=",
+        "owner": "arminbiere",
+        "repo": "cadical",
+        "rev": "3ff42f04384489916f017acd6d5e7cbfa7257be7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "arminbiere",
+        "ref": "rel-2.1.2",
+        "repo": "cadical",
+        "type": "github"
+      }
+    },
+    "importGraph": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847844,
+        "narHash": "sha256-4Wb7qnIbs1OJ1yI5km3kNKFXfVfWPwDP+H/UmaOFzto=",
+        "owner": "leanprover-community",
+        "repo": "import-graph",
+        "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "import-graph",
+        "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+        "type": "github"
+      }
+    },
+    "lean4": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794796122,
+        "narHash": "sha256-9SOI50OuqCknfsJGGpIyzaDRDGADqsJza+5iWbeFmzc=",
+        "owner": "leanprover",
+        "repo": "lean4",
+        "rev": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover",
+        "repo": "lean4",
+        "rev": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+        "type": "github"
+      }
+    },
+    "mathlib": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794852377,
+        "narHash": "sha256-t46meINvDzXsgZehrFNrjvxXuM+G/YC9/gVe5IMPjik=",
+        "owner": "leanprover-community",
+        "repo": "mathlib4",
+        "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "mathlib4",
+        "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "type": "github"
+      }
+    },
+    "mimalloc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1785951679,
+        "narHash": "sha256-vNVZw2YsDkf0GcdFTNb/fXMQLQYvoc8P425LupPShpo=",
+        "owner": "microsoft",
+        "repo": "mimalloc",
+        "rev": "acf2fdd329f9dc2a7ffe3f12a133fe7175e39378",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microsoft",
+        "ref": "v3.4.5",
+        "repo": "mimalloc",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1782723713,
-        "narHash": "sha256-oPXCU/SSUokcGaJREHibG1CBX3+s/W7orDWQOZDsEeQ=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b5aa0fbd538984f6e3d201be0005b4463d8b09f8",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -16,9 +186,55 @@
         "type": "github"
       }
     },
+    "plausible": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847299,
+        "narHash": "sha256-YMDN+GQ8Smv3NuEt73ihj/k/M9jxuZf5A9RoMZMa8yI=",
+        "owner": "leanprover-community",
+        "repo": "plausible",
+        "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "plausible",
+        "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+        "type": "github"
+      }
+    },
+    "proofwidgets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794847375,
+        "narHash": "sha256-+BPCDJTZwPz+8p6mKy0c+W2QUErgGQF2RmQxcimxFCs=",
+        "owner": "leanprover-community",
+        "repo": "ProofWidgets4",
+        "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "repo": "ProofWidgets4",
+        "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "Cli": "Cli",
+        "LeanSearchClient": "LeanSearchClient",
+        "Qq": "Qq",
+        "aesop": "aesop",
+        "batteries": "batteries",
+        "cadicalSrc": "cadicalSrc",
+        "importGraph": "importGraph",
+        "lean4": "lean4",
+        "mathlib": "mathlib",
+        "mimalloc": "mimalloc",
+        "nixpkgs": "nixpkgs",
+        "plausible": "plausible",
+        "proofwidgets": "proofwidgets"
       }
     }
   },

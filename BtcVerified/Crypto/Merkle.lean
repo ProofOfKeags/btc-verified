@@ -413,14 +413,14 @@ theorem root_binding_of_canonical {xs ys : List Hash256}
         by_contra hlt
         have : Nat.clog 2 xs.length = 0 := Nat.clog_of_right_le_one (by omega) 2
         omega
-      have := Nat.pow_pred_clog_lt_self (b := 2) (by decide) (x := xs.length) (by omega)
+      have := Nat.pow_pred_clog_lt_self (b := 2) (x := xs.length) (by omega)
       rwa [hj, Nat.pred_succ] at this
     have hylen : 2 ^ j < ys.length := by
       have h2 : 2 ≤ ys.length := by
         by_contra hlt
         have : Nat.clog 2 ys.length = 0 := Nat.clog_of_right_le_one (by omega) 2
         omega
-      have := Nat.pow_pred_clog_lt_self (b := 2) (by decide) (x := ys.length) (by omega)
+      have := Nat.pow_pred_clog_lt_self (b := 2) (x := ys.length) (by omega)
       rwa [← hk, hj, Nat.pred_succ] at this
     have hxle : xs.length ≤ 2 ^ (j + 1) := hj ▸ Nat.le_pow_clog (by decide) _
     have hyle : ys.length ≤ 2 ^ (j + 1) := (hk ▸ hj) ▸ Nat.le_pow_clog (by decide) _

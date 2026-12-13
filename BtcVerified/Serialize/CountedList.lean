@@ -128,6 +128,7 @@ theorem decodeElems_encodeElems {α : Type} [Codec α] (xs : List α) (rest : Li
   induction xs generalizing rest with
   | nil => rfl
   | cons x xs ih =>
+    rw [List.length_cons]
     simp only [encodeElems, List.append_assoc, decodeElems, Option.bind_eq_bind,
       Codec.decode_encode, Option.bind_some, ih, Option.pure_def]
 
