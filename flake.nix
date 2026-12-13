@@ -273,7 +273,6 @@
         doCheck = false;
         enableParallelBuilding = true;
         cmakeFlags = [
-          "-GUnix Makefiles"
           "-DCMAKE_BUILD_TYPE=Release"
           "-DLEAN_EXTRA_CXX_FLAGS=-fPIC"
           "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"

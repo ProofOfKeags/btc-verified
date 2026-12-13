@@ -1,3 +1,4 @@
+import Lean
 import Mathlib.Data.UInt
 /-!
   # Width-cast truncation inverses
@@ -31,6 +32,9 @@ import Mathlib.Data.UInt
     `toUInt8_toUInt32_eq_self`: the tactic discharges truncate-then-widen
     on `UInt32` and `UInt16` source widths (down to `UInt16`/`UInt8`).
 -/
+
+open Lean
+open Lean.Elab.Tactic
 
 namespace BtcVerified.Serialize
 
@@ -73,31 +77,34 @@ theorem toNat_two_pow_uInt8 {k : Nat} (hk : k < 8) :
   rw [UInt8.toNat_ofNat_of_lt (by decide : 2 < UInt8.size)]
   exact Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by decide : 1 < 2) hk)
 
-/-- Close a fixed-width truncate-then-widen roundtrip goal `x.toNarrow.toWide = x`
-from a proof `h` that `x` fits in the narrow width (`x < 2 ^ k`).
+/-- If `x : UInt n` satisfies `x < 2^m` with `m < n`, then narrowing
+to `UInt m` and widening back is the identity.
+`int_toBitVec` is a simp attribute, not a declaration, so a quoted
+constant splice fails. Lean 4.36 registers the Meta.SimpExtension
+`int_toBitVec_meta` for that attribute; this tactic runs `simp` on
+that extension, applies `setWidth_setWidth_eq_self`, and closes the
+Nat bound with `toNat_two_pow*`. -/
+syntax "narrow_widen " term : tactic
 
-The goal is reduced to `BitVec` via core's `int_toBitVec` simp set, which
-carries every per-pair `toBitVec` bridge, and closed by
-`setWidth_setWidth_eq_self`. `toNat_two_pow*` rewrites
-`(2 ^ k : UInt*).toNat` to `2 ^ k` below the bit width. This avoids
-defining a separate widen/truncate lemma for each pair of integer widths. -/
-macro "narrow_widen " h:term : tactic =>
-  `(tactic|
-    (simp only [int_toBitVec]
-     apply BtcVerified.Serialize.setWidth_setWidth_eq_self
-     first
-       | exact by
-           simpa [BtcVerified.Serialize.toNat_two_pow] using
-             UInt64.lt_iff_toNat_lt.mp $h
-       | exact by
-           simpa [BtcVerified.Serialize.toNat_two_pow_uInt32] using
-             UInt32.lt_iff_toNat_lt.mp $h
-       | exact by
-           simpa [BtcVerified.Serialize.toNat_two_pow_uInt16] using
-             UInt16.lt_iff_toNat_lt.mp $h
-       | exact by
-           simpa [BtcVerified.Serialize.toNat_two_pow_uInt8] using
-             UInt8.lt_iff_toNat_lt.mp $h))
+elab_rules : tactic
+  | `(tactic| narrow_widen $h:term) => do
+    let attr := mkIdent `int_toBitVec_meta
+    evalTactic (← `(tactic|
+      (simp only [$attr:ident]
+       apply BtcVerified.Serialize.setWidth_setWidth_eq_self
+       first
+         | exact by
+             simpa [BtcVerified.Serialize.toNat_two_pow] using
+               UInt64.lt_iff_toNat_lt.mp $h
+         | exact by
+             simpa [BtcVerified.Serialize.toNat_two_pow_uInt32] using
+               UInt32.lt_iff_toNat_lt.mp $h
+         | exact by
+             simpa [BtcVerified.Serialize.toNat_two_pow_uInt16] using
+               UInt16.lt_iff_toNat_lt.mp $h
+         | exact by
+             simpa [BtcVerified.Serialize.toNat_two_pow_uInt8] using
+               UInt8.lt_iff_toNat_lt.mp $h)))
 
 /-- Truncating a `UInt32` already below `2 ^ 16` to `UInt16` and widening back
 is the identity. -/
