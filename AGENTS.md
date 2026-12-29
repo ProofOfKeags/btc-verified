@@ -147,8 +147,7 @@ types live in `Packed/Codec.lean`.
 - **Lints**: `weak.linter.mathlibStandardSet` is on; code must be linter-clean
   (`lake lint`).
 - **No `sorry` on master.** New axioms require explicit discussion; the audit
-  allowlist is `propext`, `Classical.choice`, `Quot.sound`, plus the
-  natively checked LRAT certificates `bv_decide` records.
+  allowlist is strictly `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## When a leaf lands
 
