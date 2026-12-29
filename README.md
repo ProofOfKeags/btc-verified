@@ -46,7 +46,8 @@ statement of what stands.
 - [`Crypto/`](BtcVerified/Crypto/README.md) — A computable SHA-256 checked
   against published test vectors, and Bitcoin's merkle tree with proofs of
   exactly what a merkle root does and does not commit to, including the
-  defense against the CVE-2012-2459 duplication attack.
+  defense against the CVE-2012-2459 duplication attack and Merkle inclusion
+  branches.
 - [`Transaction/`](BtcVerified/Transaction/README.md) — Bitcoin transactions,
   including the degenerate empty object Core decodes plus ordinary legacy and
   SegWit forms, with verified serialization in both directions and proofs that
@@ -55,7 +56,9 @@ statement of what stands.
   through a verified codec (checked against real mainnet blocks), block
   hashes are proved binding, the coinbase's SegWit witness commitment
   provably binds every witness in the block, and a chain's tip hash provably
-  commits to the entire history behind it.
+  commits to the entire history behind it, and SPV Merkle transaction
+  inclusion proofs are proved sound against phantom indices and 64-byte
+  leaf/internal-node confusion.
 - [`Script/`](BtcVerified/Script/README.md) — Bitcoin Script programs
   modeled as the raw bytes consensus actually validates, with the boundary
   between parsing and execution drawn where the protocol draws it.

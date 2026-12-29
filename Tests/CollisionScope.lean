@@ -1,4 +1,5 @@
 import BtcVerified.Crypto.Merkle
+import BtcVerified.Block.TxInclusion
 import BtcVerified.Transaction.Txid
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Vector
@@ -72,5 +73,21 @@ theorem txid_body_eq_of_no_relevant_collision {t₁ t₂ : Tx}
     (hlocal : ¬ Sha256.Collision (Codec.encode t₁.body) (Codec.encode t₂.body)) :
     t₁.body = t₂.body :=
   (Tx.txid_binding hid).resolve_right hlocal
+
+
+/-- A global SHA-256d collision exists, but a verified singleton-block
+transaction inclusion proof comparing `tx` against `[tx]` has no differing
+inputs at any indexed comparison site. -/
+theorem global_collision_does_not_supply_txInclusion_collision (tx : Tx) :
+    (∃ a b, Sha256.Collision a b) ∧ ¬ CollisionAt Sha256.sha256d
+      (txInclusionLeftInput ⟨0, []⟩ tx [tx])
+      (txInclusionRightInput ⟨0, []⟩ [tx]) := by
+  refine ⟨global_collision_exists, ?_⟩
+  rintro ⟨i, hne, _⟩
+  cases i with
+  | inl j => exact Nat.not_lt_zero j.1 (by simpa using j.2)
+  | inr u =>
+    cases u
+    simp [txInclusionLeftInput, txInclusionRightInput] at hne
 
 end Tests.CollisionScope

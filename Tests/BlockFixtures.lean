@@ -108,6 +108,29 @@ def block481824Checks (b : Block) : Bool :=
   -- are all the txid tree misses, so with `merkleCommits` above every byte
   -- of the block is now authenticated, up to double-SHA-256 collisions.
   && decide b.witnessCommits
+  -- SPV Merkle branch checks on real mainnet block 481824 (1866 txs, depth 11):
+  -- verify coinbase (0), tx 1, first SegWit spend, and last tx (1865), and
+  -- confirm that phantom duplicated-tail index 1866 recomputes the exact same
+  -- merkle root yet is rejected by `Branch.verify` and `verifyTxInclusion`.
+  && (let txids := b.txs.val.map Tx.txid
+      let root := b.header.merkleRoot
+      let checkIdx (i : Nat) : Bool :=
+        match b.txs.val[i]? with
+        | some tx => verifyTxInclusion (Merkle.Branch.ofList txids i) tx root
+        | none => false
+      let segwitIdx := match hexBytes? firstSegwitSpendHex with
+        | some spend => b.txs.val.findIdx fun tx => Codec.encode tx == spend
+        | none => b.txs.val.length
+      let phantom1866 : Merkle.Branch :=
+        ⟨1866, (Merkle.Branch.ofList txids 1864).siblings⟩
+      let phantomRejected := match b.txs.val[1864]? with
+        | some tx1864 =>
+          phantom1866.computeRoot tx1864.txid == root
+          && !phantom1866.verify tx1864.txid root
+          && !verifyTxInclusion phantom1866 tx1864 root
+        | none => false
+      checkIdx 0 && checkIdx 1 && checkIdx segwitIdx && checkIdx 1865
+      && phantomRejected)
 
 /-- Where a fixture block is cached locally, by display hash. Gitignored. -/
 def fixturePath (blockHash : String) : System.FilePath :=

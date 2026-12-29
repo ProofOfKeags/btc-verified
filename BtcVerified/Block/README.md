@@ -146,3 +146,35 @@ something before validity or cumulative work can be stated over it. This is
 that structural layer — a tip hash commits to an entire history — and every
 later layer (proof of work, the block tree, validity, fork choice) is a
 refinement of this type, not a rewrite.
+
+## SPV transaction inclusion
+
+`Block/TxInclusion.lean` connects `Merkle.Branch` to `Tx` and encodes both
+known SPV Merkle failure modes as executable checks inside `verifyTxInclusion`:
+together with `Branch.verify`'s root and index-bounds checks against a nonempty
+tree's root at equal depth, `Branch.noRightDuplicate` ensures any verified
+CVE-2012-2459 phantom duplicated-tail index forces a scoped collision, while
+`(Codec.encode tx.body).length ≠ 64` and `Branch.noInternalNodeIsTxBody` extend
+that guarantee across tree depths by rejecting 64-byte stripped transaction
+bodies (`d < k`) and internal 64-byte branch preimages that decode as a
+`TxBody` (`d > k`, issue #14). The two 64-byte checks are
+conservative: they also reject a genuine proof if the claimed transaction body
+is 64 bytes or if an internal 64-byte node preimage parses as a `TxBody`.
+
+Checked claims:
+
+- `verifyTxInclusion_sound`: for any nonempty block transaction list `txs`, if
+  `verifyTxInclusion b tx (Merkle.root (txs.map Tx.txid)) = true`, then either
+  `tx.body` is the body of `txs[b.index]` (with `b.index < txs.length`), or a
+  concrete double-SHA-256 collision occurs between compared preimages
+  explicitly tied to `b`, `tx`, and `txs` — with no equal-depth or `Canonical`
+  hypothesis.
+- Golden vectors and `lake test` fixture: positive, negative, and boundary
+  cases (singleton, power-of-two, odd phantom index, 64-byte leaf, internal
+  node decoding as `TxBody`), plus real mainnet block 481824 branches
+  (coinbase, first SegWit spend, last transaction, and rejection of phantom
+  index 1866).
+
+Why it matters: closes the light-client txid inclusion leaf (`LC4` of #270)
+against real mainnet blocks without carrying unverified depth or canonicality
+assumptions.

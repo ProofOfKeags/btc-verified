@@ -11,6 +11,7 @@ import BtcVerified.Crypto.Collision
 import BtcVerified.Crypto.Hash256
 import BtcVerified.Crypto.Sha256
 import BtcVerified.Crypto.Merkle
+import BtcVerified.Crypto.MerkleBranch
 import BtcVerified.Script.Script
 import BtcVerified.Transaction.OutPoint
 import BtcVerified.Transaction.TxIn
@@ -27,6 +28,7 @@ import BtcVerified.Chainstate.Apply
 import BtcVerified.Block.BlockHeader
 import BtcVerified.Block.Block
 import BtcVerified.Block.Commitment
+import BtcVerified.Block.TxInclusion
 import BtcVerified.Block.WitnessCommitment
 import BtcVerified.Block.BlockHash
 import BtcVerified.Block.Chain

@@ -84,3 +84,34 @@ hypothesis because a 64-byte transaction can confuse a leaf with an interior
 node across heights (the ambiguity the Great Consensus Cleanup proposes to
 close); for block validity the transaction count is in hand, so the hypothesis
 is free.
+
+## `BtcVerified.Merkle.Branch`
+
+Merkle inclusion branches (`Crypto/MerkleBranch.lean`) for light-client
+verification without holding the full leaf list. A `Branch` holds a zero-based
+leaf `index` and sibling hashes from leaf level up to just below the root.
+`Branch.verify` checks index bounds (`index < 2 ^ siblings.length`), the
+phantom-index guard `Branch.noRightDuplicate` (rejecting any right-child step
+whose sibling equals the running digest, which is the branch analogue of
+`Canonical`), and root equality.
+
+Checked claims:
+
+- `Branch.computeRoot_ofList`: extracting the branch for any real leaf `xs[i]`
+  recomputes `Merkle.root xs`.
+- `Branch.verify_ofList`: when no genuine interior node in `tree xs` joins two
+  equal-root children, every extracted branch for a real index passes
+  `Branch.verify`.
+- `Branch.verify_sound_of_depth_eq`: at equal tree depth, a verifying branch
+  places `leaf` at `b.index` in `xs`, or branch and tree inputs collide at a
+  common depth along the branch path (no `Canonical` hypothesis needed).
+- `Branch.verify_sound`: without an equal-depth hypothesis, a verifying branch
+  yields the exact three-way depth trichotomy (leaf match at `d = k`, leaf vs.
+  64-byte internal tree node at `d < k`, 64-byte internal branch node vs. real
+  leaf at `d > k`) or a scoped collision along the common top levels.
+
+Why it matters: light clients (SPV verifiers) check transaction inclusion from
+headers and branches alone. Factoring out the phantom-index guard and the exact
+cross-depth trichotomy gives `Block/TxInclusion.lean` everything it needs to
+close both CVE-2012-2459 phantom indices and issue #14's 64-byte ambiguity with
+executable checks rather than hypotheses.
