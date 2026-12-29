@@ -157,6 +157,7 @@ elab "#assert_axioms " id:ident : command => do
 #assert_axioms Tests.CollisionScope.global_collision_does_not_supply_scoped_collision
 #assert_axioms Tests.CollisionScope.global_collision_does_not_supply_same_position_collision
 #assert_axioms Tests.CollisionScope.txid_body_eq_of_no_relevant_collision
+#assert_axioms Tests.CollisionScope.global_collision_does_not_supply_txInclusion_collision
 #assert_axioms BtcVerified.Collision.comp
 #assert_axioms BtcVerified.CollisionResistant.injective
 #assert_axioms BtcVerified.CollisionResistant.comp
@@ -234,6 +235,11 @@ elab "#assert_axioms " id:ident : command => do
 #assert_axioms BtcVerified.Merkle.root_binding_of_length_eq
 #assert_axioms BtcVerified.Merkle.root_binding_of_canonical
 #assert_axioms BtcVerified.Block.merkleCommits
+#assert_axioms BtcVerified.Merkle.Branch.computeRoot_ofList
+#assert_axioms BtcVerified.Merkle.Branch.verify_ofList
+#assert_axioms BtcVerified.Merkle.Branch.verify_sound_of_depth_eq
+#assert_axioms BtcVerified.Merkle.Branch.verify_sound
+#assert_axioms BtcVerified.verifyTxInclusion_sound
 
 /-! ## The witness commitment -/
 

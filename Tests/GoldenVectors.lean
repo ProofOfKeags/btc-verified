@@ -690,4 +690,84 @@ def txWithOutputs (outs : List TxOut) (h : outs.length < 2 ^ 64 := by decide) :
     && !decide b.witnessCommits
   | none => false
 
+
+/-! ## Merkle inclusion branches and SPV transaction inclusion
+
+  Positive, negative, and boundary checks for `Merkle.Branch` and
+  `verifyTxInclusion`: singleton and power-of-two trees, phantom duplicated-tail
+  indices on odd leaf counts, out-of-range indices, 64-byte leaf rejection, and
+  internal-node-as-`TxBody` rejection (issues #270 `LC4` and #14). -/
+
+/-- Three distinct synthetic digests for small Merkle-branch vectors. -/
+private def testHash (b : UInt8) : Hash256 :=
+  ⟨Sha256.sha256d [b], Sha256.sha256d_length _⟩
+
+-- Singleton tree: index 0 verifies; index 1 (out of range for depth 0) fails.
+#guard (Merkle.Branch.ofList [testHash 1] 0).verify (testHash 1) (Merkle.root [testHash 1])
+#guard !(Merkle.Branch.mk 1 []).verify (testHash 1) (Merkle.root [testHash 1])
+
+-- Power-of-two tree (4 leaves): every real index verifies; index 4 is rejected.
+#guard
+  let xs := [testHash 1, testHash 2, testHash 3, testHash 4]
+  let r := Merkle.root xs
+  (Merkle.Branch.ofList xs 0).verify (testHash 1) r
+  && (Merkle.Branch.ofList xs 1).verify (testHash 2) r
+  && (Merkle.Branch.ofList xs 2).verify (testHash 3) r
+  && (Merkle.Branch.ofList xs 3).verify (testHash 4) r
+  && !(Merkle.Branch.mk 4 (Merkle.Branch.ofList xs 0).siblings).verify (testHash 1) r
+
+-- Odd tree (3 leaves): real last leaf (index 2) verifies, while the phantom
+-- duplicated-tail index 3 recomputes the exact same root yet is rejected by
+-- `noRightDuplicate` / `verify`.
+#guard
+  let h0 := testHash 10
+  let h1 := testHash 11
+  let h2 := testHash 12
+  let xs := [h0, h1, h2]
+  let r := Merkle.root xs
+  let phantom : Merkle.Branch := ⟨3, [h2, Merkle.combine h0 h1]⟩
+  (Merkle.Branch.ofList xs 2).verify h2 r
+  && phantom.computeRoot h2 == r
+  && !phantom.noRightDuplicate h2
+  && !phantom.verify h2 r
+
+-- Real mainnet transactions in a 3-tx block: all 3 real indices pass
+-- `verifyTxInclusion`, and phantom index 3 is rejected.
+#guard match
+    hexBytes? firstBitcoinPaymentHex >>= Codec.decode (α := Tx),
+    hexBytes? segwitCoinbaseHex >>= Codec.decode (α := Tx),
+    hexBytes? firstSegwitSpendHex >>= Codec.decode (α := Tx) with
+  | some (tx0, _), some (tx1, _), some (tx2, _) =>
+    let txs := [tx0, tx1, tx2]
+    let xs := txs.map Tx.txid
+    let r := Merkle.root xs
+    let phantom : Merkle.Branch := ⟨3, [tx2.txid, Merkle.combine tx0.txid tx1.txid]⟩
+    verifyTxInclusion (Merkle.Branch.ofList xs 0) tx0 r
+    && verifyTxInclusion (Merkle.Branch.ofList xs 1) tx1 r
+    && verifyTxInclusion (Merkle.Branch.ofList xs 2) tx2 r
+    && phantom.computeRoot tx2.txid == r
+    && !verifyTxInclusion phantom tx2 r
+  | _, _, _ => false
+
+-- Issue #14 (64-byte leaf / internal-node confusion):
+-- 1. A 64-byte stripped transaction passes hash-level `Branch.verify` but is
+--    rejected by `verifyTxInclusion`.
+-- 2. Splitting that 64-byte body into two 32-byte halves yields a synthetic
+--    deeper branch whose internal preimage hashes to `tx64.txid` yet is
+--    rejected by `noInternalNodeIsTxBody`.
+#guard
+  let tx64 := txWithOutputs [outWithScript [1, 2, 3, 4]]
+  let raw64 := Codec.encode tx64.body
+  let bSelf := Merkle.Branch.ofList [tx64.txid] 0
+  match Bytes.ofListExact? (raw64.take 32), Bytes.ofListExact? (raw64.drop 32) with
+  | some left32, some right32 =>
+    let deepBranch : Merkle.Branch := ⟨0, [right32]⟩
+    raw64.length == 64
+    && bSelf.verify tx64.txid (Merkle.root [tx64.txid])
+    && !verifyTxInclusion bSelf tx64 (Merkle.root [tx64.txid])
+    && isEncodedTxBody (left32.val ++ right32.val)
+    && deepBranch.computeRoot left32 == tx64.txid
+    && !deepBranch.noInternalNodeIsTxBody left32
+  | _, _ => false
+
 end Tests.GoldenVectors
